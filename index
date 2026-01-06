@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار قواعد البيانات المتقدمة</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a; /* أسود */
+            --container-bg: #ffffff; /* أبيض */
+            --primary-brown: #5D4037; /* بني غامق */
+            --secondary-brown: #8D6E63; /* بني فاتح */
+            --text-color: #333333;
+            --correct-color: #388E3C;
+            --wrong-color: #D32F2F;
+            --forgot-color: #616161;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--container-bg);
+            width: 100%;
+            max-width: 700px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            text-align: center;
+            border-top: 10px solid var(--primary-brown);
+        }
+
+        header {
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            color: var(--primary-brown);
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .author {
+            color: var(--secondary-brown);
+            font-weight: bold;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-brown);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-box {
+            font-size: 1.2em;
+            margin-bottom: 25px;
+            font-weight: bold;
+            color: var(--bg-color);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+
+        .option-btn {
+            background-color: #f5f5f5;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .option-btn:hover {
+            background-color: var(--secondary-brown);
+            color: white;
+            border-color: var(--secondary-brown);
+        }
+
+        .forgot-btn {
+            background-color: white;
+            color: var(--forgot-color);
+            border: 2px dashed var(--forgot-color);
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .forgot-btn:hover {
+            background-color: var(--forgot-color);
+            color: white;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback.correct {
+            background-color: #e8f5e9;
+            color: var(--correct-color);
+            border: 1px solid var(--correct-color);
+        }
+
+        .feedback.wrong {
+            background-color: #ffebee;
+            color: var(--wrong-color);
+            border: 1px solid var(--wrong-color);
+        }
+
+        .next-btn {
+            background-color: var(--primary-brown);
+            color: white;
+            margin-top: 20px;
+            width: 100%;
+            display: none;
+        }
+
+        .result-screen {
+            display: none;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            background-color: var(--primary-brown);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3em;
+            margin: 20px auto;
+            border: 5px solid var(--secondary-brown);
+        }
+
+        .review-list {
+            text-align: right;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .review-item {
+            border-bottom: 1px solid #ddd;
+            padding: 10px 0;
+            color: var(--wrong-color);
+        }
+
+        .review-item span {
+            color: #333;
+            font-weight: normal;
+            display: block;
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+        
+        .disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>اختبار إيعازات قواعد البيانات المتقدمة</h1>
+        <div class="author">إعداد: علي فاضل</div>
+    </header>
+
+    <div id="quiz-screen">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        
+        <div class="question-count">سؤال <span id="q-current">1</span> من <span id="q-total">41</span></div>
+        
+        <div class="question-box" id="question-text">
+            جاري تحميل السؤال...
+        </div>
+
+        <div class="options" id="options-container">
+            </div>
+
+        <button class="forgot-btn" onclick="markForgot()">نسيته 😓</button>
+
+        <div id="feedback" class="feedback"></div>
+        <button id="next-btn" class="next-btn" onclick="nextQuestion()">السؤال التالي</button>
+    </div>
+
+    <div id="result-screen" class="result-screen">
+        <h2>انتهى الاختبار!</h2>
+        <div class="score-circle">
+            <span id="final-score">0</span>
+        </div>
+        <p>درجتك النهائية من 100</p>
+
+        <div id="review-section" style="display: none;">
+            <h3>⚠️ إيعازات قمت بضغط "نسيته" عليها:</h3>
+            <p style="font-size: 0.9em; color: #666;">راجع هذه القائمة جيداً ثم أعد المحاولة</p>
+            <div class="review-list" id="review-list">
+                </div>
+        </div>
+
+        <button class="next-btn" style="display: block;" onclick="restartQuiz()">إعادة الاختبار</button>
+    </div>
+</div>
+
+<script>
+    // قاعدة بيانات الأسئلة - 41 سؤال شاملة
+    const questionsDB = [
+        { q: "الإيعاز المستخدم لإنشاء جدول جديد في قاعدة البيانات هو:", type: "mc", options: ["ADD TABLE", "CREATE TABLE", "NEW TABLE", "MAKE TABLE"], answer: 1, topic: "CREATE TABLE" },
+        { q: "يُستخدم PRIMARY KEY لتحديد العمود الذي يميز كل سجل بشكل فريد.", type: "tf", options: ["صح", "خطأ"], answer: 0, topic: "PRIMARY KEY" },
+        { q: "لربط جدولين معاً وضمان تكامل البيانات نستخدم:", type: "mc", options: ["PRIMARY KEY", "FOREIGN KEY", "CONNECT KEY", "LINK KEY"], answer: 1, topic: "FOREIGN KEY" },
+        { q: "الإيعاز INNER JOIN يجلب جميع الصفوف من الجدولين حتى لو لم تتطابق القيم.", type: "tf", options: ["صح", "خطأ"], answer: 1, topic: "INNER JOIN (يجلب المتطابقة فقط)" },
+        { q: "لدمج نتائج استعلامين مع إلغاء التكرارات نستخدم:", type: "mc", options: ["UNION ALL", "MERGE", "UNION", "JOIN"], answer: 2, topic: "UNION" },
+        { q: "الإيعاز UNION ALL يقوم بدمج النتائج ولكنه يحتفظ بالتكرارات.", type: "tf", options: ["صح", "خطأ"], answer: 0, topic: "UNION ALL" },
+        { q: "كلمة REFERENCES تستخدم عند تعريف:", type: "mc", options: ["المفتاح الأساسي", "المفتاح الأجنبي", "اسم الجدول", "اسم العمود"], answer: 1, topic: "REFERENCES" },
+        { q: "الإيعاز الأساسي لاستخراج البيانات وعرضها من الجدول هو GET.", type: "tf", options: ["صح", "خطأ"], answer: 1, topic: "SELECT (وليس GET)" },
+        { q: "لتصفية البيانات وتحديد شروط معينة نستخدم الكلمة المفتاحية:", type: "mc", options: ["WHEN", "IF", "WHERE", "FILTER"], answer: 2, topic: "WHERE" },
+        { q: "يمكن استخدام AND لدمج شرطين يجب تحقق أحدهما فقط.", type: "tf", options: ["صح", "خطأ"], answer: 1, topic: "AND (يجب تحقق كلاهما)" },
+        { q: "للبحث عن الأسماء التي تبدأ بحرف 'A' نستخدم الإيعاز:", type: "mc", options: ["LIKE 'A%'", "LIKE '%A'", "EQUALS 'A'", "START 'A'"], answer: 0, topic: "LIKE" },
+        { q: "الإيعاز LIMIT يستخدم لترتيب النتائج تصاعدياً.", type: "tf", options: ["صح", "خطأ"], answer: 1, topic: "LIMIT (يستخدم لتقسيم العدد)" },
+        { q: "لتخطي عدد معين من الصفوف عند عرض النتائج نستخدم:", type: "mc", options: ["SKIP", "OFFSET", "NEXT", "PASS"], answer: 1, topic: "OFFSET" },
+        { q: "الإيعاز BETWEEN يستخدم لتحديد نطاق معين للقيم.", type: "tf", options: ["صح", "خطأ"], answer: 0, topic: "BETWEEN" },
+        { q: "للتحقق مما إذا كانت القيمة موجودة ضمن قائمة محددة نستخدم:", type: "mc", options: ["WITHIN", "EXIST", "IN", "INCLUDE"], answer: 2, topic: "IN" },
+        { q: "الإيعاز IS NULL يستخدم للتحقق من القيم الصفرية (Zero).", type: "tf", options: ["صح", "خطأ"], answer: 1, topic: "IS NULL (القيم الفارغة وليست الصفر)" },
+        { q: "عكس الإيعاز IS NULL هو:", type: "mc", options: ["IS NOT NULL", "IS FILLED", "NOT EMPTY", "HAS VALUE"], answer: 0, topic: "IS NOT NULL" },
+        { q: "LEFT JOIN يجلب كل الصفوف من الجدول الأيسر حتى لو لم يوجد تطابق في الأيمن.", type: "tf", options: ["صح", "خطأ"], answer: 0, topic: "LEFT JOIN" },
+        { q: "نوع الربط الذي يجلب كافة بيانات الجدول الثاني وما يطابقها من الأول هو:", type: "mc", options: ["LEFT JOIN", "INNER JOIN", "RIGHT JOIN", "OUTER JOIN"], answer: 2, topic: "RIGHT JOIN" },
+        { q: "لنسخ بيانات من جدول وإدخالها في جدول آخر نستخدم:", type: "mc", options: ["COPY TO", "INSERT INTO ... SELECT", "MOVE TO", "SELECT INTO"], answer: 1, topic: "INSERT INTO ... SELECT" },
+        { q: "يمكن استخدام جملة WHERE مع INSERT INTO ... SELECT لنقل بيانات محددة فقط.", type: "tf", options: ["صح", "خطأ"], answer: 0, topic: "INSERT ... SELECT ... WHERE" },
+        { q: "لإضافة عمود جديد لجدول موجود نستخدم:", type: "mc", options: ["UPDATE TABLE ADD", "ALTER TABLE ADD COLUMN", "MODIFY TABLE ADD", "INSERT COLUMN"], answer: 1, topic: "ALTER TABLE ... ADD" },
+        { q: "الإيعاز DROP COLUMN يستخدم داخل جملة UPDATE TABLE.", type: "tf", options: ["صح", "خطأ"], answer: 1, topic: "ALTER TABLE ... DROP (وليس UPDATE)" },
+        { q: "لتعديل نوع بيانات عمود موجود نستخدم:", type: "mc", options: ["CHANGE COLUMN", "MODIFY COLUMN", "EDIT COLUMN", "FIX COLUMN"], answer: 1, topic: "MODIFY COLUMN" },
+        { q: "القيد UNIQUE يسمح بتكرار القيم في العمود.", type: "tf", options: ["صح", "خطأ"], answer: 1, topic: "UNIQUE (يمنع التكرار)" },
+        { q: "القيد الذي يمنع ترك الحقل فارغاً عند الإدخال هو:", type: "mc", options: ["NO EMPTY", "NOT NULL", "REQUIRED", "MANDATORY"], answer: 1, topic: "NOT NULL" },
+        { q: "الإيعاز GROUP BY يستخدم لترتيب النتائج أبجدياً.", type: "tf", options: ["صح", "خطأ"], answer: 1, topic: "GROUP BY (للتجميع وليس الترتيب)" },
+        { q: "الدالة المستخدمة لحساب عدد الصفوف في الجدول هي:", type: "mc", options: ["SUM()", "NUMBER()", "COUNT()", "TOTAL()"], answer: 2, topic: "COUNT()" },
+        { q: "الدالة AVG() تستخدم لحساب المجموع الكلي للقيم.", type: "tf", options: ["صح", "خطأ"], answer: 1, topic: "AVG (للمتوسط الحسابي)" },
+        { q: "للحصول على أعلى قيمة في عمود معين نستخدم الدالة:", type: "mc", options: ["TOP()", "HIGH()", "MAX()", "UPPER()"], answer: 2, topic: "MAX()" },
+        { q: "الدالة MIN() تعيد أصغر قيمة موجودة في العمود.", type: "tf", options: ["صح", "خطأ"], answer: 0, topic: "MIN()" },
+        { q: "لتصفية النتائج *بعد* عملية التجميع (GROUP BY) نستخدم:", type: "mc", options: ["WHERE", "HAVING", "FILTER", "AFTER"], answer: 1, topic: "HAVING" },
+        { q: "الإيعاز EXISTS يُستخدم غالباً مع الاستعلامات الفرعية للتحقق من وجود سجل.", type: "tf", options: ["صح", "خطأ"], answer: 0, topic: "EXISTS" },
+        { q: "لمقارنة قيمة مع مجموعة قيم ناتجة من استعلام فرعي نستخدم:", type: "mc", options: ["SOME / ALL", "ANY / ALL", "EITHER / OR", "THIS / THAT"], answer: 1, topic: "ANY / ALL" },
+        { q: "الإيعاز CREATE PROCEDURE يستخدم لإنشاء جداول افتراضية.", type: "tf", options: ["صح", "خطأ"], answer: 1, topic: "CREATE PROCEDURE (للإجراءات المخزنة)" },
+        { q: "لتنفيذ إجراء مخزن (Stored Procedure) نستخدم الأمر:", type: "mc", options: ["RUN", "START", "CALL / EXEC", "DO"], answer: 2, topic: "CALL / EXEC" },
+        { q: "المعاملات IN و OUT و INOUT تستخدم مع الدوال التجميعية.", type: "tf", options: ["صح", "خطأ"], answer: 1, topic: "IN/OUT (تستخدم مع Procedures)" },
+        { q: "الرمز الذي يستخدم لتغيير نهاية الإيعاز عند كتابة الإجراءات هو:", type: "mc", options: ["SEPARATOR", "DELIMITER", "ENDER", "STOPPER"], answer: 1, topic: "DELIMITER" },
+        { q: "الإيعاز CREATE VIEW ينشئ جدولاً حقيقياً يخزن البيانات.", type: "tf", options: ["صح", "خطأ"], answer: 1, topic: "CREATE VIEW (جدول افتراضي)" },
+        { q: "لتعديل View موجودة أو إنشائها من جديد نستخدم:", type: "mc", options: ["UPDATE VIEW", "CREATE OR REPLACE VIEW", "MAKE VIEW", "CHANGE VIEW"], answer: 1, topic: "CREATE OR REPLACE VIEW" },
+        { q: "لحذف View نهائياً من قاعدة البيانات نستخدم الإيعاز DELETE VIEW.", type: "tf", options: ["صح", "خطأ"], answer: 1, topic: "DROP VIEW (وليس DELETE)" }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let forgottenItems = []; // قائمة الإيعازات المنسية
+
+    const qText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const feedbackDiv = document.getElementById("feedback");
+    const nextBtn = document.getElementById("next-btn");
+    const progressFill = document.getElementById("progress");
+    const qCurrent = document.getElementById("q-current");
+    const qTotal = document.getElementById("q-total");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const finalScore = document.getElementById("final-score");
+    const reviewList = document.getElementById("review-list");
+    const reviewSection = document.getElementById("review-section");
+
+    function loadQuestion() {
+        const currentQ = questionsDB[currentQuestionIndex];
+        
+        // تحديث النصوص
+        qText.textContent = currentQ.q;
+        qCurrent.textContent = currentQuestionIndex + 1;
+        qTotal.textContent = questionsDB.length;
+        
+        // تحديث شريط التقدم
+        const progress = ((currentQuestionIndex) / questionsDB.length) * 100;
+        progressFill.style.width = `${progress}%`;
+
+        // تنظيف الواجهة
+        optionsContainer.innerHTML = "";
+        feedbackDiv.style.display = "none";
+        feedbackDiv.className = "feedback";
+        nextBtn.style.display = "none";
+        document.querySelector('.forgot-btn').style.display = "block";
+
+        // إنشاء الأزرار
+        currentQ.options.forEach((opt, index) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.textContent = opt;
+            btn.onclick = () => checkAnswer(index);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIndex) {
+        const currentQ = questionsDB[currentQuestionIndex];
+        const buttons = optionsContainer.getElementsByClassName("option-btn");
+        
+        // تعطيل الأزرار
+        for(let btn of buttons) {
+            btn.classList.add("disabled");
+        }
+        document.querySelector('.forgot-btn').style.display = "none";
+
+        if (selectedIndex === currentQ.answer) {
+            // إجابة صحيحة
+            score++;
+            feedbackDiv.textContent = "✅ إجابة صحيحة! أحسنت.";
+            feedbackDiv.classList.add("correct");
+            buttons[selectedIndex].style.backgroundColor = "#c8e6c9";
+            buttons[selectedIndex].style.borderColor = "#388E3C";
+        } else {
+            // إجابة خاطئة
+            feedbackDiv.textContent = `❌ خطأ. الإجابة الصحيحة هي: ${currentQ.options[currentQ.answer]}`;
+            feedbackDiv.classList.add("wrong");
+            if(selectedIndex !== -1) { // -1 يعني تم الضغط على "نسيته"
+                buttons[selectedIndex].style.backgroundColor = "#ffcdd2";
+                buttons[selectedIndex].style.borderColor = "#D32F2F";
+            }
+            buttons[currentQ.answer].style.backgroundColor = "#c8e6c9"; // تلوين الصحيح
+        }
+
+        feedbackDiv.style.display = "block";
+        nextBtn.style.display = "block";
+    }
+
+    function markForgot() {
+        const currentQ = questionsDB[currentQuestionIndex];
+        
+        // إضافة للسجل
+        forgottenItems.push({
+            topic: currentQ.topic,
+            question: currentQ.q,
+            correct: currentQ.options[currentQ.answer]
+        });
+
+        // معاملته كإجابة خاطئة لكن برسالة مختلفة
+        const buttons = optionsContainer.getElementsByClassName("option-btn");
+        for(let btn of buttons) {
+            btn.classList.add("disabled");
+        }
+        document.querySelector('.forgot-btn').style.display = "none";
+
+        feedbackDiv.textContent = `📝 تمت الإضافة للمراجعة. الإجابة الصحيحة هي: ${currentQ.options[currentQ.answer]}`;
+        feedbackDiv.classList.add("wrong");
+        feedbackDiv.style.backgroundColor = "#fff3e0"; // لون برتقالي فاتح
+        feedbackDiv.style.color = "#ef6c00";
+        feedbackDiv.style.borderColor = "#ef6c00";
+
+        // تظليل الإجابة الصحيحة للمستخدم ليتعلم
+        buttons[currentQ.answer].style.backgroundColor = "#c8e6c9";
+
+        feedbackDiv.style.display = "block";
+        nextBtn.style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questionsDB.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        quizScreen.style.display = "none";
+        resultScreen.style.display = "block";
+
+        // حساب النسبة المئوية
+        const percent = Math.round((score / questionsDB.length) * 100);
+        finalScore.textContent = percent;
+
+        // عرض قائمة النسيان
+        reviewList.innerHTML = "";
+        if (forgottenItems.length > 0) {
+            reviewSection.style.display = "block";
+            forgottenItems.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "review-item";
+                div.innerHTML = `<strong>${item.topic}</strong><br><span>السؤال: ${item.question}</span><span>الحل: ${item.correct}</span>`;
+                reviewList.appendChild(div);
+            });
+        } else {
+            reviewSection.style.display = "none";
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        forgottenItems = [];
+        resultScreen.style.display = "none";
+        quizScreen.style.display = "block";
+        loadQuestion();
+    }
+
+    // بدء التطبيق
+    loadQuestion();
+
+</script>
+
+</body>
+</html>
